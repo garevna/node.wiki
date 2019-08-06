@@ -77,12 +77,15 @@ app.use(function (req, res, next) {
     res.setHeader('Access-Control-Allow-Credentials', true);
     next();
 });
+~~~
 
 Теперь настроим маршрутизацию
 
 Определим **endpoints**
 
-**endpoint** для получения всех юзеров из базы данных:
+**endpoint** `/`
+
+при обращении к этому endpoint в ответ наш сервер будет отсылать "Hello"
 
 ~~~js
 app.get('/', function ( req, res ) {
@@ -100,17 +103,20 @@ app.get('/users', function (req, res) {
 })
 ~~~
 
+И, наконец, **endpoint** для записи нового юзера в базу данных:
+
 ~~~js
 app.post('/users/:id', bodyParser.json(), function ( req, res ) {
    fs.readFile( __dirname + "/" + "users.json", 'utf8', function ( err, data ) {
       if ( err ) return;
       data = JSON.parse( data );
       Object.assign ( data, { [req.params.id] : req.body } );
-
       res.end( JSON.stringify(data));
    });
 })
 ~~~
+
+Итак, полный код серверного скрипта:
 
 ###### server.js
 
@@ -157,7 +163,7 @@ const server = app.listen( port, function () {
 })
 ~~~
 
-Теперь из консоли любой вкладки ( можно `about:blank` ) dsgjkybv
+Теперь из консоли любой вкладки ( можно даже `about:blank` ) можно послать запрос на добавление нового юзера:
 
 ~~~js
 fetch ("https://json-server-with-router.glitch.me/users/absent", {
@@ -188,9 +194,11 @@ Fetch finished loading: OPTIONS "https://json-server-with-router.glitch.me/users
   ► __proto__: Object
 ~~~
 
-Если окрыть вкладку Network инструментов разработчика, то можно посмотреть заголовки ответа сервера
+Если окрыть вкладку **Network** инструментов разработчика, то можно посмотреть заголовки ответа сервера
 
-В результате выполнения
+Они полностью соответствуют тем, которые мы установили при настройке **middleware**
+
+Можно теперь запросить всех юзеров:
 
 ~~~js
 fetch ("https://json-server-with-router.glitch.me/users" )
